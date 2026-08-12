@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>桃園市立中壢高商115學年度代理教師甄選/特殊教育科試教籤</title>
+  <!-- QRCode 套件 (具備容錯機制，即使離線也能正常運作轉盤與紀錄) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; }
+    body { background-color: #f1f5f9; color: #1e293b; padding: 15px; }
+    .max-w { max-width: 900px; margin: 0 auto; }
+    
+    header { background: #ffffff; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-top: 6px solid #2563eb; margin-bottom: 20px; }
+    header h1 { font-size: 20px; font-weight: 800; color: #0f172a; line-height: 1.4; }
+    
+    .grid { display: flex; flex-wrap: wrap; gap: 20px; }
+    .col { flex: 1; min-width: 300px; background: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    
+    /* 轉盤樣式 */
+    .wheel-box { position: relative; width: 280px; height: 280px; margin: 0 auto 20px auto; }
+    #wheelCanvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 8px 16px rgba(0,0,0,0.15); }
+    .pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 25px solid #ef4444; z-index: 10; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+    .center-cap { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; background: #ffffff; border-radius: 50%; border: 3px solid #cbd5e1; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #64748b; z-index: 5; }
+    
+    /* 表單與按鈕 */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: bold; color: #64748b; margin-bottom: 4px; }
+    .form-group input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; }
+    .form-group input:focus { border-color: #2563eb; }
+
+    .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; text-align: center; margin-bottom: 8px; transition: background 0.2s; }
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: #2563eb; color: #ffffff; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .btn-success { background: #059669; color: #ffffff; width: auto; padding: 8px 16px; font-size: 13px; margin-bottom: 0; }
+    .btn-dark { background: #1e293b; color: #ffffff; font-size: 13px; padding: 8px; }
+    .btn-indigo { background: #4f46e5; color: #ffffff; font-size: 13px; padding: 8px; }
+    
+    /* 結果呈現區 */
+    .result-card { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 15px; margin-bottom: 15px; }
+    .result-candidate { font-size: 12px; font-weight: bold; color: #0284c7; }
+    .result-tag { font-size: 20px; font-weight: 900; color: #0f172a; margin: 4px 0; }
+    .result-subject { font-size: 16px; font-weight: bold; color: #1e3a8a; margin-bottom: 6px; }
+    .result-detail { font-size: 14px; font-weight: 500; color: #334155; line-height: 1.5; background: #ffffff; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0; }
+
+    .btn-group { display: flex; gap: 8px; }
+    .btn-group .btn { flex: 1; }
+    
+    #qrcode { display: flex; justify-content: center; margin-top: 12px; padding: 8px; background: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0; }
+
+    /* 表格區 */
+    .section-title { font-size: 16px; font-weight: bold; color: #0f172a; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; color: #64748b; font-weight: 600; }
+    .badge { display: inline-block; padding: 2px 8px; background: #eff6ff; color: #2563eb; font-weight: bold; border-radius: 4px; }
+    .empty-text { text-align: center; color: #94a3b8; padding: 30px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<div class="max-w">
+  <header>
+    <h1>桃園市立中壢高商115學年度代理教師甄選/特殊教育科試教籤</h1>
+  </header>
+
+  <div class="grid">
+    <!-- 左側：轉盤抽題區 -->
+    <div class="col" style="display: flex; flex-direction: column; justify-content: center;">
+      <div class="wheel-box">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="280" height="280"></canvas>
+        <div class="center-cap">?</div>
+      </div>
+
+      <div class="form-group">
+        <label for="candidateInput">應考人編號 / 姓名 (選填)</label>
+        <input type="text" id="candidateInput" placeholder="例如：考生 A01">
+      </div>
+
+      <button id="spinBtn" class="btn btn-primary">開始轉盤抽題</button>
+      <button id="resetBtn" class="btn btn-secondary">重置 / 下一位應考人</button>
+    </div>
+
+    <!-- 右側：抽題結果與快速傳輸 -->
+    <div class="col" style="display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div class="section-title">
+          <span>抽題結果揭示</span>
+          <span id="statusBadge" style="font-size: 12px; padding: 2px 8px; background: #f1f5f9; border-radius: 12px; color: #64748b;">尚未抽題</span>
+        </div>
+
+        <div id="resultEmpty" class="empty-text">
+          <p>請點擊「開始轉盤抽題」</p>
+          <p style="font-size: 12px; color: #cbd5e1; margin-top: 4px;">抽中後將揭示盲抽題目與傳輸工具</p>
+        </div>
+
+        <div id="resultBox" style="display: none;">
+          <div class="result-card">
+            <div class="result-candidate" id="resCandidate">應考人：考生 A01</div>
+            <div class="result-tag" id="resTag">籤牌 1</div>
+            <div class="result-subject" id="resSubject">科目：衛生與安全概論</div>
+            <div class="result-detail" id="resDetail">指標：服務-專-衛概-E-c 職場事故傷害預防與處理方法</div>
+          </div>
+
+          <div style="font-size: 12px; font-weight: bold; color: #64748b; margin-bottom: 8px;">快速傳輸工具：</div>
+          <div class="btn-group">
+            <button id="copyBtn" class="btn btn-dark">📋 複製結果文字</button>
+            <button id="shareBtn" class="btn btn-indigo">📤 手機/平板分享</button>
+          </div>
+
+          <div id="qrcode"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下方：抽題紀錄與 CSV 匯出 -->
+  <div class="col" style="margin-top: 20px;">
+    <div class="section-title">
+      <span>抽題紀錄彙整表</span>
+      <button id="exportBtn" class="btn btn-success">匯出抽題紀錄 (CSV)</button>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>時間</th>
+            <th>應考人</th>
+            <th>籤號</th>
+            <th>科目類別</th>
+            <th>試教題目與指標說明</th>
+          </tr>
+        </thead>
+        <tbody id="historyTbody">
+          <tr>
+            <td colspan="5" class="empty-text">尚無抽題紀錄</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // 特殊教育科 4 大試教題目資料庫
+  var topics = [
+    { 
+      tag: "籤牌 1", 
+      subject: "衛生與安全概論", 
+      detail: "服務-專-衛概-E-c 職場事故傷害預防與處理方法" 
+    },
+    { 
+      tag: "籤牌 2", 
+      subject: "事務機器與電腦應用概論", 
+      detail: "服務-專-事概-J-c 通訊軟體、相關網站操作與使用禮節" 
+    },
+    { 
+      tag: "籤牌 3", 
+      subject: "生活管理", 
+      detail: "特生L-sA-2 目標的執行與檢核" 
+    },
+    { 
+      tag: "籤牌 4", 
+      subject: "社會技巧", 
+      detail: "特社B-Ⅴ-2 同理他人的技巧" 
+    }
+  ];
+
+  var isSpinning = false;
+  var currentDegree = 0;
+  var historyLogs = [];
+  var currentShareText = "";
+  var timer = null;
+
+  // 繪製轉盤 (盲抽設計：僅顯示籤號)
+  function drawWheel() {
+    var canvas = document.getElementById('wheelCanvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var numSegments = topics.length;
+    var arc = (2 * Math.PI) / numSegments;
+    var colors = ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6'];
+
+    ctx.clearRect(0, 0, 280, 280);
+
+    for (var i = 0; i < numSegments; i++) {
+      var angle = i * arc;
+      ctx.beginPath();
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.moveTo(140, 140);
+      ctx.arc(140, 140, 140, angle, angle + arc);
+      ctx.lineTo(140, 140);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 18px sans-serif";
+      ctx.translate(140 + Math.cos(angle + arc / 2) * 85, 140 + Math.sin(angle + arc / 2) * 85);
+      ctx.rotate(angle + arc / 2 + Math.PI / 2);
+      var text = "籤 " + (i + 1);
+      ctx.fillText(text, -ctx.measureText(text).width / 2, 0);
+      ctx.restore();
+    }
+  }
+
+  // 更新歷史紀錄表格
+  function updateHistoryTable() {
+    var tbody = document.getElementById('historyTbody');
+    if (!tbody) return;
+
+    if (historyLogs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-text">尚無抽題紀錄</td></tr>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < historyLogs.length; i++) {
+      var item = historyLogs[i];
+      html += '<tr>' +
+        '<td style="color: #94a3b8; font-family: monospace;">' + item.time + '</td>' +
+        '<td style="font-weight: bold;">' + item.candidate + '</td>' +
+        '<td><span class="badge">' + item.tag + '</span></td>' +
+        '<td style="font-weight: 600; color: #2563eb;">' + item.subject + '</td>' +
+        '<td style="font-weight: 500; color: #0f172a;">' + item.detail + '</td>' +
+        '</tr>';
+    }
+    tbody.innerHTML = html;
+  }
+
+  // 開始旋轉抽題
+  function startSpin() {
+    if (isSpinning) return;
+
+    var inputEl = document.getElementById('candidateInput');
+    var candidateName = (inputEl.value || "").trim();
+    if (!candidateName) {
+      candidateName = "應考人 " + (historyLogs.length + 1);
+    }
+
+    isSpinning = true;
+    var spinBtn = document.getElementById('spinBtn');
+    spinBtn.disabled = true;
+    spinBtn.style.opacity = '0.5';
+
+    var selectedIndex = Math.floor(Math.random() * topics.length);
+    var segmentAngle = 360 / topics.length;
+    var targetSegmentCenter = selectedIndex * segmentAngle + segmentAngle / 2;
+    var targetDegree = 270 - targetSegmentCenter;
+    var extraRounds = (Math.floor(Math.random() * 4) + 5) * 360;
+
+    currentDegree += extraRounds + (targetDegree - (currentDegree % 360));
+    if (currentDegree < 3600) currentDegree += 3600;
+
+    var canvas = document.getElementById('wheelCanvas');
+    canvas.style.transition = 'transform 4s cubic-bezier(0.15, 0.99, 0.18, 0.99)';
+    canvas.style.transform = 'rotate(' + currentDegree + 'deg)';
+
+    timer = setTimeout(function() {
+      var drawn = topics[selectedIndex];
+      var now = new Date();
+      var timeStr = now.toTimeString().split(' ')[0];
+
+      document.getElementById('resultEmpty').style.display = 'none';
+      document.getElementById('resultBox').style.display = 'block';
+
+      var badge = document.getElementById('statusBadge');
+      badge.innerText = "抽題完成";
+      badge.style.background = "#dcfce7";
+      badge.style.color = "#15803d";
+
+      document.getElementById('resCandidate').innerText = "應考人：" + candidateName;
+      document.getElementById('resTag').innerText = drawn.tag;
+      document.getElementById('resSubject').innerText = "科目：" + drawn.subject;
+      document.getElementById('resDetail').innerText = "指標：" + drawn.detail;
+
+      currentShareText = "【桃園市立中壢高商115學年度代理教師甄選/特殊教育科試教抽籤】\n" +
+                         "應考人：" + candidateName + "\n" +
+                         "抽中籤號：" + drawn.tag + "\n" +
+                         "科目：" + drawn.subject + "\n" +
+                         "題目與指標：" + drawn.detail + "\n" +
+                         "抽題時間：" + timeStr;
+
+      // 產生 QR Code
+      try {
+        var qrContainer = document.getElementById('qrcode');
+        qrContainer.innerHTML = "";
+        if (typeof QRCode !== "undefined") {
+          new QRCode(qrContainer, {
+            text: currentShareText,
+            width: 130,
+            height: 130
+          });
+        }
+      } catch (e) {
+        console.log("QR Code generation skipped:", e);
+      }
+
+      // 寫入歷史紀錄
+      historyLogs.unshift({
+        time: timeStr,
+        candidate: candidateName,
+        tag: drawn.tag,
+        subject: drawn.subject,
+        detail: drawn.detail
+      });
+
+      updateHistoryTable();
+
+      isSpinning = false;
+      spinBtn.disabled = false;
+      spinBtn.style.opacity = '1';
+    }, 4000);
+  }
+
+  // 重置功能
+  function resetAll() {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    isSpinning = false;
+
+    document.getElementById('candidateInput').value = '';
+    document.getElementById('resultEmpty').style.display = 'block';
+    document.getElementById('resultBox').style.display = 'none';
+
+    var badge = document.getElementById('statusBadge');
+    badge.innerText = "尚未抽題";
+    badge.style.background = "#f1f5f9";
+    badge.style.color = "#64748b";
+
+    document.getElementById('qrcode').innerHTML = "";
+
+    var spinBtn = document.getElementById('spinBtn');
+    spinBtn.disabled = false;
+    spinBtn.style.opacity = '1';
+
+    var canvas = document.getElementById('wheelCanvas');
+    canvas.style.transition = 'none';
+    currentDegree = 0;
+    canvas.style.transform = 'rotate(0deg)';
+  }
+
+  // 匯出 CSV 紀錄
+  function exportCSV() {
+    if (historyLogs.length === 0) {
+      alert("目前尚無任何抽題紀錄！");
+      return;
+    }
+
+    var csv = "\uFEFF時間,應考人,籤號,科目類別,試教題目與指標說明\n";
+    for (var i = 0; i < historyLogs.length; i++) {
+      var item = historyLogs[i];
+      csv += '"' + item.time + '","' + item.candidate + '","' + item.tag + '","' + item.subject + '","' + item.detail + '"\n';
+    }
+
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.setAttribute("download", "桃園市立中壢高商_特教代理教師試教抽題紀錄.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // 複製結果文字
+  function copyText() {
+    if (!currentShareText) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(currentShareText).then(function() {
+        alert("抽題結果已成功複製到剪貼簿！");
+      });
+    } else {
+      alert(currentShareText);
+    }
+  }
+
+  // 手機/平板原生分享
+  function shareText() {
+    if (!currentShareText) return;
+    if (navigator.share) {
+      navigator.share({ title: '特教試教抽籤結果', text: currentShareText });
+    } else {
+      copyText();
+    }
+  }
+
+  // 初始化 DOM 事件
+  window.onload = function() {
+    drawWheel();
+
+    document.getElementById('spinBtn').addEventListener('click', startSpin);
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    document.getElementById('exportBtn').addEventListener('click', exportCSV);
+    document.getElementById('copyBtn').addEventListener('click', copyText);
+    document.getElementById('shareBtn').addEventListener('click', shareText);
+  };
+})();
+</script>
+
+</body>
+</html>
